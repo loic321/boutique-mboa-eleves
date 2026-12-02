@@ -29,6 +29,7 @@ const nomsCategories = {
 
 let panier = [];               // chaque ligne : { id: 1, quantite: 2 }
 let categorieActive = "toutes"; // le filtre choisi
+let triActif = "defaut";
 
 // ---------- 3. Les éléments de la page ----------
 
@@ -39,6 +40,7 @@ const totalPanier = document.getElementById("total-panier");
 const compteurPanier = document.getElementById("compteur-panier");
 const boutonVider = document.getElementById("bouton-vider");
 const zoneFiltres = document.getElementById("filtres");
+const triProduits = document.getElementById("tri-produits");
 
 // ---------- 4. Les fonctions ----------
 
@@ -80,6 +82,15 @@ function afficherProduits() {
     });
   }
 
+  liste = liste.slice();
+  if (triActif === "prix-croissant") {
+    liste.sort(function (a, b) { return a.prix - b.prix; });
+  } else if (triActif === "prix-decroissant") {
+    liste.sort(function (a, b) { return b.prix - a.prix; });
+  } else if (triActif === "nom") {
+    liste.sort(function (a, b) { return a.nom.localeCompare(b.nom, "fr"); });
+  }
+
   let html = "";
   liste.forEach(function (produit) {
     html += `
@@ -119,7 +130,7 @@ function ajouterAuPanier(id) {
 // Retire complètement un produit du panier
 function retirerDuPanier(id) {
   panier = panier.filter(function (l) {
-    return l.id === id;
+    return l.id !== id;
   });
 
   afficherPanier();
@@ -128,6 +139,7 @@ function retirerDuPanier(id) {
 // Vide tout le panier
 function viderPanier() {
   panier = [];
+  afficherPanier();
 }
 
 // Calcule le total à payer
@@ -136,7 +148,7 @@ function calculerTotal() {
 
   panier.forEach(function (ligne) {
     const produit = trouverProduit(ligne.id);
-    total = produit.prix * ligne.quantite;
+    total += produit.prix * ligne.quantite;
   });
 
   return total;
@@ -147,7 +159,7 @@ function compterArticles() {
   let nombre = 0;
 
   panier.forEach(function (ligne) {
-    nombre = nombre + 1;
+    nombre += ligne.quantite;
   });
 
   return nombre;
@@ -220,6 +232,11 @@ zoneFiltres.addEventListener("click", function (evenement) {
   afficherProduits();
 });
 
+triProduits.addEventListener("change", function () {
+  triActif = triProduits.value;
+  afficherProduits();
+});
+
 // Clic sur « Ajouter »
 grilleProduits.addEventListener("click", function (evenement) {
   const bouton = evenement.target.closest("[data-id]");
@@ -227,7 +244,7 @@ grilleProduits.addEventListener("click", function (evenement) {
     return;
   }
 
-  ajouterAuPanier(bouton.dataset.id);
+  ajouterAuPanier(Number(bouton.dataset.id));
   animerCompteur();
   confirmerAjout(bouton);
 });
