@@ -536,6 +536,37 @@ body {
   white-space: nowrap;
 }
 
+.quantite {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.quantite__bouton {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--ligne);
+  border-radius: 6px;
+  background: var(--carte);
+  color: var(--encre);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.quantite__bouton:hover {
+  border-color: var(--vert);
+  background: var(--vert-pale);
+}
+
+.quantite__nombre {
+  min-width: 18px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 .lien {
   padding: 0;
   border: 0;

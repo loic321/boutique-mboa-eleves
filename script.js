@@ -180,6 +180,11 @@ function afficherPanier() {
         </div>
         <div class="ligne__droite">
           <span class="ligne__total">${formaterPrix(produit.prix * ligne.quantite)}</span>
+          <div class="quantite" aria-label="Quantité de ${produit.nom}">
+            <button class="quantite__bouton" type="button" data-diminuer="${produit.id}" aria-label="Diminuer la quantité">−</button>
+            <span class="quantite__nombre">${ligne.quantite}</span>
+            <button class="quantite__bouton" type="button" data-augmenter="${produit.id}" aria-label="Augmenter la quantité">+</button>
+          </div>
           <button class="lien" type="button" data-retirer="${produit.id}">Retirer</button>
         </div>
       </li>`;
@@ -210,6 +215,25 @@ function confirmerAjout(bouton) {
     bouton.classList.remove("bouton--ajoute");
     texte.textContent = "Ajouter";
   }, 1000);
+}
+
+function modifierQuantite(id, variation) {
+  const ligne = panier.find(function (l) {
+    return l.id === id;
+  });
+
+  if (!ligne) {
+    return;
+  }
+
+  ligne.quantite += variation;
+  if (ligne.quantite <= 0) {
+    panier = panier.filter(function (l) {
+      return l.id !== id;
+    });
+  }
+
+  afficherPanier();
 }
 
 // ---------- 5. Les clics de l'utilisateur ----------
@@ -251,6 +275,18 @@ grilleProduits.addEventListener("click", function (evenement) {
 
 // Clic sur « Retirer »
 listePanier.addEventListener("click", function (evenement) {
+  const boutonAugmenter = evenement.target.closest("[data-augmenter]");
+  if (boutonAugmenter) {
+    modifierQuantite(Number(boutonAugmenter.dataset.augmenter), 1);
+    return;
+  }
+
+  const boutonDiminuer = evenement.target.closest("[data-diminuer]");
+  if (boutonDiminuer) {
+    modifierQuantite(Number(boutonDiminuer.dataset.diminuer), -1);
+    return;
+  }
+
   const bouton = evenement.target.closest("[data-retirer]");
   if (!bouton) {
     return;
