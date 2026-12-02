@@ -30,6 +30,7 @@ const nomsCategories = {
 let panier = [];               // chaque ligne : { id: 1, quantite: 2 }
 let categorieActive = "toutes"; // le filtre choisi
 let triActif = "defaut";
+let favoris = chargerFavoris();
 
 // ---------- 3. Les éléments de la page ----------
 
@@ -62,7 +63,11 @@ function afficherCompteursFiltres() {
     const categorie = bouton.dataset.categorie;
     let nombre = produits.length;
 
-    if (categorie !== "toutes") {
+    if (categorie === "favoris") {
+      nombre = produits.filter(function (produit) {
+        return favoris.includes(produit.id);
+      }).length;
+    } else if (categorie !== "toutes") {
       nombre = produits.filter(function (produit) {
         return produit.categorie === categorie;
       }).length;
@@ -76,7 +81,11 @@ function afficherCompteursFiltres() {
 function afficherProduits() {
   let liste = produits;
 
-  if (categorieActive !== "toutes") {
+  if (categorieActive === "favoris") {
+    liste = produits.filter(function (produit) {
+      return favoris.includes(produit.id);
+    });
+  } else if (categorieActive !== "toutes") {
     liste = produits.filter(function (produit) {
       return produit.categorie === categorieActive;
     });
@@ -99,7 +108,10 @@ function afficherProduits() {
           <span class="carte__icone">${produit.icone}</span>
         </div>
         <div class="carte__corps">
-          <p class="carte__categorie">${nomsCategories[produit.categorie]}</p>
+          <div class="carte__haut">
+            <p class="carte__categorie">${nomsCategories[produit.categorie]}</p>
+            <button class="favori ${favoris.includes(produit.id) ? "favori--actif" : ""}" type="button" data-favori="${produit.id}" aria-pressed="${favoris.includes(produit.id)}" aria-label="${favoris.includes(produit.id) ? "Retirer des favoris" : "Ajouter aux favoris"}">♥</button>
+          </div>
           <h3 class="carte__nom">${produit.nom}</h3>
           <div class="carte__bas">
             <span class="carte__prix">${formaterPrix(produit.prix)}</span>
@@ -236,6 +248,19 @@ function modifierQuantite(id, variation) {
   afficherPanier();
 }
 
+function chargerFavoris() {
+  try {
+    const valeur = JSON.parse(localStorage.getItem("boutique-mboa-favoris"));
+    return Array.isArray(valeur) ? valeur.map(Number) : [];
+  } catch (erreur) {
+    return [];
+  }
+}
+
+function sauvegarderFavoris() {
+  localStorage.setItem("boutique-mboa-favoris", JSON.stringify(favoris));
+}
+
 // ---------- 5. Les clics de l'utilisateur ----------
 
 // Clic sur un filtre de catégorie
@@ -258,6 +283,26 @@ zoneFiltres.addEventListener("click", function (evenement) {
 
 triProduits.addEventListener("change", function () {
   triActif = triProduits.value;
+  afficherProduits();
+});
+
+grilleProduits.addEventListener("click", function (evenement) {
+  const boutonFavori = evenement.target.closest("[data-favori]");
+  if (!boutonFavori) {
+    return;
+  }
+
+  const id = Number(boutonFavori.dataset.favori);
+  if (favoris.includes(id)) {
+    favoris = favoris.filter(function (favoriId) {
+      return favoriId !== id;
+    });
+  } else {
+    favoris.push(id);
+  }
+
+  sauvegarderFavoris();
+  afficherCompteursFiltres();
   afficherProduits();
 });
 
